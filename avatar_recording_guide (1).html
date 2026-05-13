@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>アバター撮影ガイド｜スプラウト</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0a0a; --bg-card: #1a1a1a;
+    --accent: #2d7a4f; --accent-bright: #4ade80;
+    --warn: #ffb84d; --danger: #ff6b6b;
+    --text: #ffffff; --text-dim: #888; --border: #333;
+  }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, 'Hiragino Sans', sans-serif;
+    line-height: 1.6; min-height: 100vh; overflow-x: hidden;
+  }
+  .app { max-width: 500px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  
+  .start-screen { padding: 20px 0; }
+  .logo { text-align: center; margin-bottom: 24px; padding-top: 20px; }
+  .logo-icon { font-size: 48px; margin-bottom: 8px; }
+  .logo-title { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; }
+  .logo-sub { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+  
+  .instruction-box {
+    background: var(--bg-card); border-radius: 16px;
+    padding: 20px; margin-bottom: 16px;
+    border-left: 4px solid var(--warn);
+  }
+  .instruction-title {
+    font-size: 14px; color: var(--warn); font-weight: 700;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .instruction-text {
+    font-size: 14px; line-height: 1.8; color: var(--text);
+  }
+  .instruction-text b { color: var(--accent-bright); }
+  
+  .checklist-section {
+    background: var(--bg-card); border-radius: 16px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 13px; color: var(--accent-bright); font-weight: 700;
+    letter-spacing: 0.1em; margin-bottom: 12px; text-transform: uppercase;
+  }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; cursor: pointer;
+  }
+  .check-item:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .check-box {
+    width: 24px; height: 24px; border: 2px solid var(--border);
+    border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; margin-top: 2px;
+  }
+  .check-item.done .check-box { background: var(--accent-bright); border-color: var(--accent-bright); }
+  .check-item.done .check-box::after { content: '✓'; color: #000; font-weight: 800; font-size: 16px; }
+  .check-text { flex: 1; font-size: 15px; }
+  .check-item.done .check-text { opacity: 0.5; }
+  .check-emoji { font-size: 20px; margin-right: 4px; }
+  
+  .start-btn {
+    width: 100%; background: var(--accent-bright); color: #000;
+    border: none; padding: 22px; border-radius: 16px;
+    font-size: 18px; font-weight: 800; margin-top: 24px;
+    cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; }
+  
+  .tips {
+    color: var(--text-dim); font-size: 12px; text-align: center;
+    margin-top: 16px; padding: 0 20px; line-height: 1.7;
+  }
+  
+  .recording-screen { display: none; }
+  .recording-screen.active { display: block; }
+  
+  .phase-header { text-align: center; margin-bottom: 16px; padding: 20px 0 12px; }
+  .phase-label {
+    font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .phase-name {
+    font-size: 18px; font-weight: 700;
+    color: var(--phase-color, var(--accent-bright));
+    transition: color 0.5s;
+  }
+  
+  .timer-display {
+    background: var(--bg-card); border-radius: 24px;
+    padding: 32px 20px; text-align: center; margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .timer-progress {
+    position: absolute; bottom: 0; left: 0; height: 4px;
+    background: var(--accent-bright);
+    transition: width 1s linear, background 0.5s;
+  }
+  .timer-time {
+    font-size: 72px; font-weight: 200; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; color: var(--text);
+    margin-bottom: 8px; line-height: 1;
+  }
+  .timer-total { color: var(--text-dim); font-size: 14px; }
+  
+  .question-card {
+    background: var(--bg-card); border-radius: 20px;
+    padding: 28px 24px; margin-bottom: 16px;
+    border: 2px solid var(--accent); min-height: 200px;
+    display: flex; flex-direction: column; justify-content: center;
+    transition: all 0.4s;
+    position: relative; overflow: hidden;
+  }
+  .question-card.changing { transform: scale(0.95); opacity: 0.3; }
+  .question-label {
+    font-size: 11px; color: var(--accent-bright);
+    letter-spacing: 0.15em; margin-bottom: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .question-countdown {
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--accent-bright);
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 13px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    transition: all 0.3s;
+  }
+  .question-countdown.warning {
+    background: rgba(255, 184, 77, 0.2);
+    color: var(--warn);
+  }
+  .question-countdown.urgent {
+    background: rgba(255, 107, 107, 0.2);
+    color: var(--danger);
+    animation: pulse 0.8s infinite;
+  }
+  .question-text { font-size: 24px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; }
+  .question-hint { font-size: 14px; color: var(--text-dim); line-height: 1.7; }
+  .question-progress {
+    position: absolute; bottom: 0; left: 0; height: 3px;
+    background: var(--accent-bright);
+    transition: width 1s linear, background 0.3s;
+  }
+  
+  .next-question {
+    background: var(--bg-card); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 16px;
+    font-size: 13px; color: var(--text-dim);
+    border-left: 3px solid var(--warn);
+  }
+  .next-question-label {
+    color: var(--warn); font-weight: 700; font-size: 11px;
+    letter-spacing: 0.1em; margin-bottom: 4px;
+  }
+  
+  .control-row { display: flex; gap: 12px; margin-top: 16px; }
+  .ctrl-btn {
+    flex: 1; background: var(--bg-card); color: var(--text);
+    border: 1px solid var(--border); padding: 16px; border-radius: 12px;
+    font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .ctrl-btn:active { background: var(--border); }
+  .ctrl-btn.stop { color: var(--danger); border-color: var(--danger); }
+  
+  .done-screen { display: none; }
+  .done-screen.active { display: block; }
+  .done-icon { text-align: center; font-size: 80px; margin-top: 40px; margin-bottom: 16px; }
+  .done-title { text-align: center; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .done-sub { text-align: center; color: var(--text-dim); font-size: 15px; margin-bottom: 32px; }
+  .next-step {
+    background: var(--bg-card); border-radius: 16px;
+    padding: 20px; margin-bottom: 12px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .next-step-num {
+    background: var(--accent-bright); color: #000;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0;
+  }
+  .next-step-text { font-size: 15px; line-height: 1.6; }
+  .reset-btn {
+    width: 100%; background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border); padding: 16px; border-radius: 12px;
+    font-size: 14px; margin-top: 24px; cursor: pointer; font-family: inherit;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.9; }
+  }
+  .recording-indicator {
+    display: inline-block; width: 10px; height: 10px;
+    background: var(--danger); border-radius: 50%;
+    margin-right: 6px; animation: pulse 1.5s infinite;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="startScreen" class="start-screen">
+  <div class="logo">
+    <div class="logo-icon">🎬</div>
+    <div class="logo-title">アバター撮影ガイド</div>
+    <div class="logo-sub">3分でAIアバターのもとを撮ります</div>
+  </div>
+  
+  <div class="instruction-box">
+    <div class="instruction-title">📱 撮影の流れ</div>
+    <div class="instruction-text">
+      ① <b>iPhoneのカメラアプリ</b>を起動<br>
+      ② <b>動画モード</b>にして撮影開始<br>
+      ③ 本アプリの「スタート」を押す<br>
+      ④ 3分経ったらカメラ側で<b>停止</b>
+    </div>
+  </div>
+  
+  <div class="checklist-section">
+    <div class="section-title">📋 撮影前チェック</div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">💡</span>明るい部屋・自然光</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">🪟</span>窓に向かって座る（逆光NG）</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">🎨</span>背景はシンプル（白い壁が理想）</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">📱</span>iPhoneを目線の高さで固定</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">👤</span>胸から上が画面に入っている</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">🔇</span>静かな場所</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-text"><span class="check-emoji">🎥</span>iPhoneカメラを動画モードで起動済み</div>
+    </div>
+  </div>
+  
+  <div class="checklist-section">
+    <div class="section-title">⚠️ 避けること</div>
+    <div class="check-item" style="cursor:default">
+      <div class="check-text" style="padding-left:0;color:var(--text-dim);font-size:14px">
+        ・腕を組む、髪をかきあげる<br>
+        ・体を大きく揺らす<br>
+        ・手で顔や口を隠す<br>
+        ・速くカクカクした動き
+      </div>
+    </div>
+  </div>
+  
+  <button class="start-btn" id="startBtn" onclick="startGuide()" disabled>
+    ガイドスタート（3分）
+  </button>
+  
+  <div class="tips">
+    📌 このアプリはガイド表示のみ<br>
+    録画はiPhoneのカメラアプリで行ってください
+  </div>
+</div>
+
+<div id="recordingScreen" class="recording-screen">
+  <div class="phase-header">
+    <div class="phase-label"><span class="recording-indicator"></span>GUIDE</div>
+    <div class="phase-name" id="phaseName">基準ポーズ</div>
+  </div>
+  
+  <div class="timer-display">
+    <div class="timer-time" id="timerTime">3:00</div>
+    <div class="timer-total" id="timerTotal">残り時間</div>
+    <div class="timer-progress" id="timerProgress"></div>
+  </div>
+  
+  <div class="question-card" id="questionCard">
+    <div class="question-label">
+      <span id="questionLabel">Q1</span>
+      <span class="question-countdown" id="questionCountdown">残り 15秒</span>
+    </div>
+    <div class="question-text" id="questionText">自己紹介してください</div>
+    <div class="question-hint" id="questionHint">「衛生士の◯◯です」など、シンプルに。落ち着いて正面を見て話してください。</div>
+    <div class="question-progress" id="questionProgress"></div>
+  </div>
+  
+  <div class="next-question" id="nextQuestion">
+    <div class="next-question-label">次の質問（準備）</div>
+    <div id="nextQuestionText">最近うれしかったこと・面白かったことは？</div>
+  </div>
+  
+  <div class="control-row">
+    <button class="ctrl-btn" onclick="skipQuestion()">次の質問へ</button>
+    <button class="ctrl-btn stop" id="stopBtn" onclick="stopGuide()">中止</button>
+  </div>
+</div>
+
+<div id="doneScreen" class="done-screen">
+  <div class="done-icon">🎉</div>
+  <div class="done-title">ガイド完了！</div>
+  <div class="done-sub">3分間お疲れさまでした</div>
+  
+  <div class="next-step">
+    <div class="next-step-num">1</div>
+    <div class="next-step-text">iPhoneのカメラアプリで<b>録画を停止</b>してください</div>
+  </div>
+  <div class="next-step">
+    <div class="next-step-num">2</div>
+    <div class="next-step-text">撮れた動画をプレビューで確認</div>
+  </div>
+  <div class="next-step">
+    <div class="next-step-num">3</div>
+    <div class="next-step-text">Googleドライブにアップロード→ゆうやさんに共有</div>
+  </div>
+  
+  <button class="reset-btn" onclick="resetApp()">もう一度ガイドする</button>
+</div>
+
+</div>
+
+<script>
+  const TOTAL_SECONDS = 180;
+  
+  const phases = [
+    { start: 0, end: 30, name: '基準ポーズ', color: '#4ade80' },
+    { start: 30, end: 130, name: '自然な会話', color: '#60a5fa' },
+    { start: 130, end: 160, name: '笑顔で話す', color: '#fbbf24' },
+    { start: 160, end: 180, name: '挨拶', color: '#f472b6' }
+  ];
+  
+  const questions = [
+    { time: 0, label: 'Q1', text: '自己紹介してください',
+      hint: '「衛生士の◯◯です」など、シンプルに。落ち着いて正面を見て話してください。' },
+    { time: 30, label: 'Q2', text: '最近うれしかったこと・面白かったことは？',
+      hint: '対面で話すように、自然な身振り手振りを入れて。1分くらいたっぷり話してOK。' },
+    { time: 90, label: 'Q3', text: '休日はどんな過ごし方をしていますか？',
+      hint: '趣味やリラックス方法など、自由に。' },
+    { time: 130, label: 'Q4', text: '笑顔で「最近笑った出来事」を話してください😊',
+      hint: '子供・友達・ペット・面白かった話など、思い出すと自然に笑顔になる話題で。' },
+    { time: 160, label: 'Q5', text: '挨拶を順番に話してください',
+      hint: '画面に出る言葉を、感情を込めて話してみてください。' }
+  ];
+  
+  // Q5の挨拶リスト（5秒ごとに切り替え）
+  const greetings = [
+    { time: 160, text: 'おはようございます' },
+    { time: 165, text: 'こんにちは' },
+    { time: 170, text: 'ありがとうございます' },
+    { time: 175, text: 'お疲れさまでした' }
+  ];
+  
+  let timerInterval = null;
+  let elapsed = 0;
+  let currentQuestionIdx = 0;
+  
+  function toggleCheck(el) {
+    el.classList.toggle('done');
+    updateStartButton();
+  }
+  
+  function updateStartButton() {
+    const total = document.querySelectorAll('.start-screen .check-item[onclick]').length;
+    const done = document.querySelectorAll('.start-screen .check-item.done').length;
+    const btn = document.getElementById('startBtn');
+    btn.disabled = done < total;
+  }
+  
+  function startGuide() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('recordingScreen').classList.add('active');
+    elapsed = 0;
+    currentQuestionIdx = 0;
+    updateDisplay();
+    timerInterval = setInterval(() => {
+      elapsed++;
+      updateDisplay();
+      if (elapsed >= TOTAL_SECONDS) finishGuide();
+    }, 1000);
+  }
+  
+  function updateDisplay() {
+    const remaining = TOTAL_SECONDS - elapsed;
+    const min = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    document.getElementById('timerTime').textContent = `${min}:${String(sec).padStart(2,'0')}`;
+    const progress = (elapsed / TOTAL_SECONDS) * 100;
+    document.getElementById('timerProgress').style.width = progress + '%';
+    const phase = phases.find(p => elapsed >= p.start && elapsed < p.end) || phases[phases.length-1];
+    document.getElementById('phaseName').textContent = phase.name;
+    document.documentElement.style.setProperty('--phase-color', phase.color);
+    document.getElementById('timerProgress').style.background = phase.color;
+    let newQuestionIdx = 0;
+    for (let i = questions.length - 1; i >= 0; i--) {
+      if (elapsed >= questions[i].time) { newQuestionIdx = i; break; }
+    }
+    if (newQuestionIdx !== currentQuestionIdx) {
+      currentQuestionIdx = newQuestionIdx;
+      showQuestion(currentQuestionIdx);
+    }
+    
+    // 質問ごとの残り時間
+    const currentQ = questions[currentQuestionIdx];
+    const nextQTime = (currentQuestionIdx + 1 < questions.length) 
+      ? questions[currentQuestionIdx + 1].time 
+      : TOTAL_SECONDS;
+    const questionDuration = nextQTime - currentQ.time;
+    const questionElapsed = elapsed - currentQ.time;
+    const questionRemaining = Math.max(0, nextQTime - elapsed);
+    
+    const countdownEl = document.getElementById('questionCountdown');
+    const questionProgressEl = document.getElementById('questionProgress');
+    
+    countdownEl.textContent = `残り ${questionRemaining}秒`;
+    countdownEl.classList.remove('warning', 'urgent');
+    if (questionRemaining <= 5 && questionRemaining > 0) {
+      countdownEl.classList.add('urgent');
+    } else if (questionRemaining <= 10 && questionRemaining > 0) {
+      countdownEl.classList.add('warning');
+    }
+    
+    const qProgress = (questionElapsed / questionDuration) * 100;
+    questionProgressEl.style.width = Math.min(100, qProgress) + '%';
+    
+    // 残り時間に応じて色変更
+    if (questionRemaining <= 5) {
+      questionProgressEl.style.background = 'var(--danger)';
+    } else if (questionRemaining <= 10) {
+      questionProgressEl.style.background = 'var(--warn)';
+    } else {
+      questionProgressEl.style.background = 'var(--accent-bright)';
+    }
+    
+    // Q5（挨拶）の時、5秒ごとに挨拶を切り替え＋大きく表示
+    if (currentQ.label === 'Q5') {
+      let currentGreeting = greetings[0];
+      for (let i = greetings.length - 1; i >= 0; i--) {
+        if (elapsed >= greetings[i].time) {
+          currentGreeting = greetings[i];
+          break;
+        }
+      }
+      const textEl = document.getElementById('questionText');
+      const hintEl = document.getElementById('questionHint');
+      const newText = `「${currentGreeting.text}」`;
+      if (textEl.textContent !== newText) {
+        textEl.style.transition = 'transform 0.3s, opacity 0.3s';
+        textEl.style.transform = 'scale(0.8)';
+        textEl.style.opacity = '0';
+        setTimeout(() => {
+          textEl.textContent = newText;
+          textEl.style.fontSize = '32px';
+          textEl.style.textAlign = 'center';
+          textEl.style.color = 'var(--accent-bright)';
+          textEl.style.transform = 'scale(1)';
+          textEl.style.opacity = '1';
+        }, 200);
+      }
+      hintEl.textContent = '感情を込めて、自然な表情で。';
+    }
+  }
+  
+  function showQuestion(idx) {
+    const card = document.getElementById('questionCard');
+    card.classList.add('changing');
+    setTimeout(() => {
+      const q = questions[idx];
+      document.getElementById('questionLabel').textContent = q.label;
+      const textEl = document.getElementById('questionText');
+      textEl.textContent = q.text;
+      // Q5以外はスタイルをリセット
+      if (q.label !== 'Q5') {
+        textEl.style.fontSize = '';
+        textEl.style.textAlign = '';
+        textEl.style.color = '';
+        textEl.style.transform = '';
+        textEl.style.opacity = '';
+      }
+      document.getElementById('questionHint').textContent = q.hint;
+      const nextEl = document.getElementById('nextQuestionText');
+      if (idx + 1 < questions.length) {
+        nextEl.textContent = questions[idx + 1].text;
+        document.getElementById('nextQuestion').style.display = 'block';
+      } else {
+        document.getElementById('nextQuestion').style.display = 'none';
+      }
+      card.classList.remove('changing');
+    }, 300);
+  }
+  
+  function skipQuestion() {
+    if (currentQuestionIdx + 1 < questions.length) {
+      const nextQ = questions[currentQuestionIdx + 1];
+      elapsed = nextQ.time;
+      updateDisplay();
+    }
+  }
+  
+  let stopConfirming = false;
+  let stopConfirmTimer = null;
+  function stopGuide() {
+    const btn = document.getElementById('stopBtn');
+    if (!stopConfirming) {
+      stopConfirming = true;
+      btn.textContent = 'もう一度押すと中止';
+      btn.style.background = 'var(--danger)';
+      btn.style.color = 'white';
+      stopConfirmTimer = setTimeout(() => {
+        stopConfirming = false;
+        btn.textContent = '中止';
+        btn.style.background = '';
+        btn.style.color = '';
+      }, 3000);
+    } else {
+      clearTimeout(stopConfirmTimer);
+      clearInterval(timerInterval);
+      resetApp();
+    }
+  }
+  
+  function finishGuide() {
+    clearInterval(timerInterval);
+    document.getElementById('recordingScreen').classList.remove('active');
+    document.getElementById('doneScreen').classList.add('active');
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  
+  function resetApp() {
+    clearInterval(timerInterval);
+    document.getElementById('recordingScreen').classList.remove('active');
+    document.getElementById('doneScreen').classList.remove('active');
+    document.getElementById('startScreen').style.display = 'block';
+    document.querySelectorAll('.check-item.done').forEach(el => el.classList.remove('done'));
+    document.getElementById('startBtn').disabled = true;
+    elapsed = 0;
+    currentQuestionIdx = 0;
+  }
+  
+  let wakeLock = null;
+  async function requestWakeLock() {
+    if ('wakeLock' in navigator) {
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
+    }
+  }
+  document.getElementById('startBtn').addEventListener('click', requestWakeLock);
+</script>
+
+</body>
+</html>
